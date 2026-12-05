@@ -79,7 +79,7 @@ input:focus,select:focus{border-color:var(--btn);outline:0}
 @keyframes slide{from{transform:translate(-50%,40px);opacity:0}}@keyframes fade{from{opacity:0}}
 #toast{position:fixed;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:30px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:30;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#splash{position:fixed;inset:0;z-index:50;background:var(--sage);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .5s .9s,visibility 0s 1.4s}
+#splash{position:fixed;inset:0;z-index:50;background:var(--sage);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .45s,visibility 0s .45s}
 #splash.hide{opacity:0;visibility:hidden}
 #splash h1{font-size:24px;text-align:center;padding:0 20px}#splash p{opacity:.85}
 .coin{width:96px;height:96px;border-radius:50%;background:#f6f1e7;color:#5f7f62;font:700 60px/96px var(--serif);text-align:center;animation:flip 1.2s ease-in-out}

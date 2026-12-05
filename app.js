@@ -59,7 +59,7 @@ function stats(){const ms=[...Array(6)].map((_,i)=>shift(month,i-5)),tt=ms.map(m
 
 const goalCard=g=>{const p=Math.min(g.saved/g.target*100,100);return `<section class="card goal"><div class="top"><h3 style="margin:0">${esc(g.name)}</h3><b class="amt">${Math.round(p)}%</b></div><div class="bar"><i style="width:${p}%"></i></div><p class="muted s" style="margin-top:8px">${money(g.saved)} of ${money(g.target)}${g.saved>=g.target?' · Reached 🎉':''}</p><div class="row"><button class="btn sm" data-act="gadd" data-id="${g.id}">Add money</button><button class="btn sm ghost" data-act="gtake" data-id="${g.id}">Withdraw</button><button class="btn sm ghost danger" data-act="gdel" data-id="${g.id}">Delete</button></div></section>`};
 const goals=()=>`<h1>Goals</h1><section class="card"><h3>Monthly budget</h3><p class="muted s" style="margin-bottom:10px">You get a gentle alert at 80% and again when you go over.</p><div class="row"><input id="bud" type="number" inputmode="decimal" min="0" placeholder="e.g. 40000 (NPR)" value="${S.budget||''}"><button class="btn" data-act="bud">Save</button></div></section><div class="sech"><h3 style="margin:0">Savings goals</h3><button class="btn sm" data-act="ng">+ New goal</button></div>${S.goals.length?S.goals.map(goalCard).join(''):'<div class="empty"><div>🎯</div><p>Saving for something? A phone, a trek, a rainy day. Add a goal and watch it fill up.</p></div>'}`;
-const more=()=>`<h1>Settings</h1><section class="card"><h3>Appearance</h3><div class="seg">${['auto','light','dark'].map(t=>`<button data-theme="${t}" class="${S.theme===t?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></section>
+const more=()=>`<h1>Settings</h1><section class="card"><h3>Appearance</h3><div class="seg">${['auto','light','dark'].map(t=>`<button data-th="${t}" class="${S.theme===t?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></section>
 ${accountCard()}<section class="card"><h3>Your data</h3><p class="muted s">${user?'Synced to your account and saved on this device.':CFG.url?'Saved on this device only. Sign in to sync across devices.':'Everything stays on this device. Nothing is sent anywhere.'}</p><button class="btn w" data-act="csv">Export CSV</button><button class="btn ghost w" data-act="json">Download JSON backup</button><button class="btn ghost w" data-act="imp">Import CSV or restore JSON</button><input id="file" type="file" accept=".csv,.json,text/csv,application/json" hidden></section>
 ${installEv?'<section class="card"><h3>Install</h3><button class="btn w" data-act="install">Install app</button></section>':''}
 <section class="card"><h3>Danger zone</h3><button class="btn ghost danger w" data-act="wipe">Delete all data</button><p class="muted s" style="margin-top:10px">${S.x.length} expenses · ${S.goals.length} goals saved on this device</p></section>`;
@@ -109,8 +109,8 @@ const ACT={
  install:()=>{installEv.prompt();installEv=null;render(true)},
  wipe:()=>{if(confirm(`Delete ALL data (${S.x.length} expenses, ${S.goals.length} goals)?\n\nTip: download a JSON backup first.${user?'\nThis also removes it from your account.':''}`)&&prompt('Type DELETE to confirm')==='DELETE'){S={x:[],budget:0,goals:[],theme:S.theme,owner:S.owner,bu:Date.now(),del:{...S.del,...Object.fromEntries([...S.x,...S.goals].map(e=>[e.id,Date.now()]))}};save();render();toast('All data deleted')}}
 };
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act],[data-tab],[data-edit],[data-cat],[data-theme]');if(!t)return;const d=t.dataset;
- if(d.act)ACT[d.act]?.(t);else if(d.tab){tab=d.tab;render()}else if(d.edit)form(d.edit);else if(d.cat){document.querySelectorAll('#fcat button').forEach(b=>b.classList.toggle('on',b===t))}else if(d.theme){S.theme=d.theme;save();render(true)}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act],[data-tab],[data-edit],[data-cat],[data-th]');if(!t)return;const d=t.dataset;
+ if(d.act)ACT[d.act]?.(t);else if(d.tab){tab=d.tab;render()}else if(d.edit)form(d.edit);else if(d.cat){document.querySelectorAll('#fcat button').forEach(b=>b.classList.toggle('on',b===t))}else if(d.th){S.theme=d.th;save();render(true)}});
 document.addEventListener('input',e=>{const m={q:'q',fc:'cat',ff:'from',ft:'to'}[e.target.id];if(m){F[m]=e.target.value;list()}});
 document.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files[0]){const f=e.target.files[0],r=new FileReader();r.onload=()=>importText(String(r.result));r.readAsText(f);e.target.value=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.closest('.pane')&&e.target.tagName==='INPUT')($('.pane [data-act=saveX]')||$('#ok')||$('#go'))?.click()});
@@ -160,5 +160,5 @@ Object.assign(ACT,{
 if(sb){sb.auth.onAuthStateChange((ev,s)=>{user=s?.user||null;
   if(ev==='PASSWORD_RECOVERY')setTimeout(newPw,0);else if(user&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(()=>sync(),0);
   if(tab==='more')render(true)});addEventListener('online',queueSync)}
-render();setTimeout(()=>$('#splash').classList.add('hide'),1100);
+render();setTimeout(()=>$('#splash').classList.add('hide'),900);
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
