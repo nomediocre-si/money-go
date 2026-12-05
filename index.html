@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f1">
+  <meta name="description" content="A simple personal expense tracker that keeps your spending on your device.">
+  <link rel="manifest" href="manifest.json">
+  <title>Where Did My Money Go?</title>
+  <style>
+    :root{--bg:#f6f5f1;--paper:#fffefa;--ink:#20231f;--muted:#85877f;--line:#e9e8e1;--green:#547b61;--green2:#e8f0e8;--orange:#d58a56;--shadow:0 12px 35px rgba(30,35,28,.06)}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select{font:inherit} button{cursor:pointer}
+    .wrap{max-width:980px;margin:0 auto;padding:26px 20px 60px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:15px;background:#dfe9df;display:grid;place-items:center;font-size:23px}
+    h1{font-size:clamp(20px,3vw,27px);letter-spacing:-.7px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+    .month-select{border:1px solid var(--line);background:var(--paper);padding:10px 12px;border-radius:12px;color:var(--ink)}
+    .hero{background:#26372d;color:#fff;border-radius:24px;padding:26px 28px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;box-shadow:var(--shadow);margin-bottom:18px}
+    .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:#c0d0c1}.total{font-size:clamp(34px,6vw,48px);font-weight:750;letter-spacing:-1.8px;margin:8px 0 4px}.hero-note{color:#c5d0c6;font-size:13px}
+    .hero-mark{width:78px;height:78px;border:1px solid #607367;border-radius:24px;display:grid;place-items:center;font-size:36px;background:#31483a}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.stat,.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+    .stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:20px;font-weight:700;margin-top:8px;letter-spacing:-.4px}
+    .layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}.panel h2{font-size:16px;margin:0 0 16px;letter-spacing:-.3px}
+    .field{margin-bottom:13px}.field label{display:block;color:#686c64;font-size:12px;margin-bottom:7px;font-weight:600}
+    .field input,.field select{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px 13px;outline:none;color:var(--ink)}
+    .field input:focus,.field select:focus{border-color:#8da994;box-shadow:0 0 0 3px #e8f0e8}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.add{width:100%;border:0;border-radius:12px;padding:13px;background:var(--green);color:white;font-weight:700;margin-top:3px}.add:active{transform:scale(.99)}
+    .category-list{display:flex;flex-direction:column;gap:14px}.cat-row{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px}.cat-icon{width:30px;height:30px;border-radius:10px;background:#f1f0e9;display:grid;place-items:center;font-size:15px}.cat-name{font-size:13px;font-weight:600}.bar{height:6px;background:#eeeee8;border-radius:20px;margin-top:7px;overflow:hidden}.fill{height:100%;background:#91aa94;border-radius:20px}.cat-amount{font-size:12px;font-weight:700}
+    .recent{margin-top:16px}.recent-head{display:flex;align-items:center;justify-content:space-between}.recent-head h2{margin-bottom:14px}.count{font-size:11px;color:var(--muted)}
+    .expense{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line)}.expense:first-of-type{border-top:0}.expense-icon{width:38px;height:38px;border-radius:13px;background:#f1f0e9;display:grid;place-items:center}.expense-main{flex:1;min-width:0}.expense-title{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.expense-meta{font-size:11px;color:var(--muted);margin-top:4px}.expense-right{text-align:right}.expense-amount{font-size:13px;font-weight:700}.delete{border:0;background:none;color:#a4a69e;font-size:12px;padding:5px 0 0}.delete:hover{color:#b75a4e}
+    .empty{color:var(--muted);font-size:13px;text-align:center;padding:25px 10px}.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+    .tools{display:flex;align-items:center;gap:8px}.ghost{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:#555a52;font-size:12px}
+    @media(max-width:720px){.wrap{padding:19px 14px 42px}header{align-items:flex-start}.hero{padding:22px}.stats{gap:9px}.stat{padding:14px}.stat-value{font-size:16px}.layout{grid-template-columns:1fr}.hero-mark{width:62px;height:62px;font-size:29px}}
+    @media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.month-select{max-width:145px}.two{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">💸</div><div><h1>Where Did My Money Go?</h1><div class="sub">A little clarity for your everyday spending.</div></div></div>
+    <div class="tools"><select class="month-select" id="monthFilter" aria-label="Choose month"></select></div>
+  </header>
+
+  <section class="hero">
+    <div><div class="eyebrow">Spent this month</div><div class="total" id="totalSpent">रु 0</div><div class="hero-note" id="heroNote">Every little expense adds up. Keep an eye on yours.</div></div>
+    <div class="hero-mark">🌿</div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-label">Transactions</div><div class="stat-value" id="transactionCount">0</div></div>
+    <div class="stat"><div class="stat-label">Daily average</div><div class="stat-value" id="dailyAverage">रु 0</div></div>
+    <div class="stat"><div class="stat-label">Biggest expense</div><div class="stat-value" id="biggestExpense">रु 0</div></div>
+  </section>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>Add an expense</h2>
+      <form id="expenseForm">
+        <div class="field"><label for="amount">Amount (NPR)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 250" required inputmode="decimal"></div>
+        <div class="field"><label for="title">What did you spend on?</label><input id="title" maxlength="60" placeholder="e.g. Momos with friends" required></div>
+        <div class="two">
+          <div class="field"><label for="category">Category</label><select id="category">
+            <option value="Food">🍜 Food</option><option value="Transport">🚌 Transport</option><option value="Shopping">🛍️ Shopping</option><option value="Bills">🧾 Bills</option><option value="Entertainment">🎬 Entertainment</option><option value="Health">💊 Health</option><option value="Other">✨ Other</option>
+          </select></div>
+          <div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+        </div>
+        <button class="add" type="submit">＋ Add expense</button>
+      </form>
+      <div class="footer" style="text-align:left;margin-top:14px">Your entries stay on this device. No account needed.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Where it's going</h2>
+      <div class="category-list" id="categoryBreakdown"></div>
+    </section>
+  </main>
+
+  <section class="panel recent">
+    <div class="recent-head"><h2>Recent expenses</h2><span class="count" id="recentCount">0 entries</span></div>
+    <div id="expenseList"></div>
+  </section>
+  <div class="footer">Made for your money, not the other way around. 🌱</div>
+</div>
+<script>
+const KEY='wdmmg_expenses_v1';
+const categories={
+  Food:{icon:'🍜'},Transport:{icon:'🚌'},Shopping:{icon:'🛍️'},Bills:{icon:'🧾'},
+  Entertainment:{icon:'🎬'},Health:{icon:'💊'},Other:{icon:'✨'}
+};
+let expenses=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id);
+const today=new Date();
+$('date').value=localDate(today);
+function localDate(d){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
+function monthKey(d){return d.slice(0,7)}
+function money(n){return 'रु '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function selectedMonth(){return $('monthFilter').value}
+function monthLabel(key){const [y,m]=key.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('en',{month:'long',year:'numeric'})}
+function save(){localStorage.setItem(KEY,JSON.stringify(expenses));render()}
+function setupMonths(){
+  const keys=new Set([monthKey(localDate(today)),...expenses.map(e=>monthKey(e.date))]);
+  const sorted=[...keys].sort().reverse();$('monthFilter').innerHTML=sorted.map(k=>`<option value="${k}">${monthLabel(k)}</option>`).join('');
+  $('monthFilter').value=monthKey(localDate(today));
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+  setupMonths();
+  const key=selectedMonth();
+  const rows=expenses.filter(e=>monthKey(e.date)===key).sort((a,b)=>b.date.localeCompare(a.date)||b.created-b.created);
+  const total=rows.reduce((s,e)=>s+Number(e.amount),0);
+  const daysInMonth=new Date(Number(key.slice(0,4)),Number(key.slice(5,7)),0).getDate();
+  const nowKey=monthKey(localDate(today));
+  const days=key===nowKey?Math.max(1,today.getDate()):daysInMonth;
+  $('totalSpent').textContent=money(total);
+  $('transactionCount').textContent=rows.length;
+  $('dailyAverage').textContent=money(total/days);
+  $('biggestExpense').textContent=money(rows.reduce((m,e)=>Math.max(m,Number(e.amount)),0));
+  $('heroNote').textContent=rows.length?`${rows.length} little ${rows.length===1?'expense':'expenses'} recorded in ${monthLabel(key)}.`:'A fresh month. Start by adding your first expense.';
+  $('recentCount').textContent=`${rows.length} ${rows.length===1?'entry':'entries'}`;
+  const sums={};rows.forEach(e=>sums[e.category]=(sums[e.category]||0)+Number(e.amount));
+  const sortedCats=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
+  $('categoryBreakdown').innerHTML=sortedCats.length?sortedCats.map(([cat,val])=>`<div class="cat-row"><div class="cat-icon">${categories[cat]?.icon||'✨'}</div><div><div class="cat-name">${safe(cat)}</div><div class="bar"><div class="fill" style="width:${total?val/total*100:0}%"></div></div></div><div class="cat-amount">${money(val)}</div></div>`).join(''):'<div class="empty">Your category breakdown will appear here.</div>';
+  $('expenseList').innerHTML=rows.length?rows.map(e=>`<div class="expense"><div class="expense-icon">${categories[e.category]?.icon||'✨'}</div><div class="expense-main"><div class="expense-title">${safe(e.title)}</div><div class="expense-meta">${safe(e.category)} · ${new Date(e.date+'T12:00:00').toLocaleDateString('en',{day:'numeric',month:'short'})}</div></div><div class="expense-right"><div class="expense-amount">${money(e.amount)}</div><button class="delete" data-delete="${e.id}" aria-label="Delete ${safe(e.title)}">Delete</button></div></div>`).join(''):'<div class="empty">No expenses for this month yet. Add one above to get started ✨</div>';
+}
+$('expenseForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const amount=Number($('amount').value),title=$('title').value.trim();
+  if(!Number.isFinite(amount)||amount<=0||!title)return;
+  expenses.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),amount,title,category:$('category').value,date:$('date').value,created:Date.now()});
+  $('amount').value='';$('title').value='';$('category').value='Food';$('date').value=localDate(new Date());save();
+});
+$('expenseList').addEventListener('click',e=>{
+  const id=e.target.dataset.delete;if(!id)return;
+  if(confirm('Delete this expense?')){expenses=expenses.filter(x=>x.id!==id);save()}
+});
+$('monthFilter').addEventListener('change',render);
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
