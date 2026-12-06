@@ -163,3 +163,20 @@ textarea:focus{border-color:var(--btn);outline:0}.pane label textarea{margin-top
 
 .warn-t{color:var(--warn)}
 [hidden]{display:none!important}
+
+/* ---------- notes ---------- */
+.nj{display:flex;gap:8px}.nj input{flex:1}.nj+input{margin-top:10px}
+.wall{columns:2;column-gap:12px;margin-top:6px}
+.nc{--c:var(--card);break-inside:avoid;margin-bottom:12px;padding:14px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 28%,var(--card)),var(--card) 92%);box-shadow:var(--sh);cursor:pointer;position:relative;transition:transform .2s}
+.nc:active{transform:scale(.98)}.nc .pin{position:absolute;top:8px;right:10px;font-size:13px;font-style:normal}
+.ntl{display:block;font:600 16px/1.25 var(--serif);margin-bottom:6px;padding-right:18px;word-break:break-word}
+.nb{font-size:14px;line-height:1.45;max-height:176px;overflow:hidden;word-break:break-word;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.nb a,.nbody a{color:var(--btn)}.nbody a{word-break:break-all}
+.nh{font:600 15px var(--serif);margin-top:4px}.nbl{padding-left:2px}.nsp{height:8px}.ntag{color:var(--btn);font-size:.94em}
+.nck{display:flex;gap:8px;align-items:flex-start;text-align:left;width:100%;padding:3px 0;font:inherit}
+.nck i{width:17px;height:17px;border-radius:6px;border:1.7px solid var(--mut);flex:none;margin-top:2px;display:grid;place-items:center;font-size:11px;font-style:normal;color:#fff}
+.nck.d span{text-decoration:line-through;color:var(--mut)}.nck.d i{background:var(--btn);border-color:var(--btn)}
+.nbody{font-size:16px;line-height:1.55;margin:10px 0}
+.ntb button{font-size:13px;padding:6px 10px}
+#nbd{min-height:200px;font-size:16px;line-height:1.55;margin-top:10px}#nt{width:100%}
+@media(min-width:560px){.wall{columns:3}}

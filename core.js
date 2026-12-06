@@ -13,7 +13,7 @@ function download(name,text,type){const a=document.createElement('a');a.href=URL
 
 
 /* in-app confirmation dialog (works everywhere, unlike the browser's built-in one) */
-function sure(msg,typed){return new Promise(res=>{const del=!/sign out|restore|^add /i.test(msg),ok=/sign out/i.test(msg)?'Sign out':/restore/i.test(msg)?'Restore':/^add /i.test(msg)?'Add':'Delete',d=document.createElement('div');d.className='dlg';
+function sure(msg,typed){return new Promise(res=>{const del=!/sign out|restore|^add /i.test(msg),ok=/^discard/i.test(msg)?'Discard':/sign out/i.test(msg)?'Sign out':/restore/i.test(msg)?'Restore':/^add /i.test(msg)?'Add':'Delete',d=document.createElement('div');d.className='dlg';
  d.innerHTML=`<div role="alertdialog"><h3>Are you sure?</h3><p class="muted" style="white-space:pre-line">${esc(msg)}</p>${typed?`<label class="jl">Type ${typed} to continue<input id="sure-t" autocomplete="off"></label>`:''}<div class="row"><button class="btn ghost" id="sure-n">Cancel</button><button class="btn ${del?'dg':''}" id="sure-y">${ok}</button></div></div>`;
  document.body.append(d);const f=v=>{document.removeEventListener('keydown',k,true);d.remove();res(v)},k=e=>{if(e.key==='Escape'){e.stopPropagation();f(false)}};document.addEventListener('keydown',k,true);
  $('#sure-n').onclick=()=>f(false);$('#sure-y').onclick=()=>{if(typed&&$('#sure-t').value.trim()!==typed)return toast('Type '+typed+' to continue');f(true)};d.onclick=e=>{if(e.target===d)f(false)}})}
@@ -79,6 +79,6 @@ Object.assign(ACT,{
 function initAuth(){addEventListener('online',queueSync);if(!sb)return;
  sb.auth.onAuthStateChange((ev,s)=>{user=s?.user||null;if(ev==='PASSWORD_RECOVERY')setTimeout(newPw,0);else if(user&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(()=>sync(),0);if(route==='settings')show(true)})}
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(t)ACT[t.dataset.act]?.(t)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.closest('.pane')&&e.target.tagName==='INPUT')($('.pane [data-act=saveX]')||$('.pane [data-act=hsave]')||$('.pane [data-act=tksave]')||$('#ok')||$('#go'))?.click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.pane[data-lock]'))close();if(e.key==='Enter'&&e.target.closest('.pane')&&e.target.tagName==='INPUT')($('.pane [data-act=saveX]')||$('.pane [data-act=hsave]')||$('.pane [data-act=tksave]')||$('#ok')||$('#go'))?.click()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(route==='settings')show(true)});
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>{applyTheme()});
