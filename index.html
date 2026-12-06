@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Where Did My Money Go?</title>
-<meta name="description" content="A calm, private expense tracker. Your data never leaves your device.">
+<title>Daybook</title>
+<meta name="description" content="Money, habits, tasks and thoughts in one calm place.">
 <meta name="theme-color" content="#f6f1e7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Money Go?">
+<meta name="apple-mobile-web-app-title" content="Daybook">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="splash"><div class="coin">?</div><h1>Where Did My Money Go?</h1><p>Let’s find out, gently.</p></div>
+<div id="splash"><svg class="logo" viewBox="0 0 96 96" width="108" height="108" aria-hidden="true"><rect x="14" y="8" width="68" height="80" rx="12" fill="#f6f1e7"/><rect x="14" y="8" width="14" height="80" rx="8" fill="#e4ecdc"/><circle cx="21" cy="26" r="2.8" fill="#7d9b7f"/><circle cx="21" cy="48" r="2.8" fill="#7d9b7f"/><circle cx="21" cy="70" r="2.8" fill="#7d9b7f"/><path class="rib" d="M62 8h12v30l-6-5-6 5z" fill="#d6a03c"/><path class="ck" d="M38 52l9 9 18-20" fill="none" stroke="#5f7f62" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Daybook</h1><p>Your day, gently organised.</p></div>
 <main id="view"></main>
 <nav id="nav" aria-label="Main"></nav>
 <button id="fab" data-act="add" aria-label="Add expense">+</button>
@@ -25,6 +25,10 @@
 <noscript>This app needs JavaScript to run.</noscript>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script defer src="config.js"></script>
-<script defer src="app.js"></script>
+<script defer src="core.js"></script>
+<script defer src="expenses.js"></script>
+<script defer src="habits.js"></script>
+<script defer src="todo.js"></script>
+<script defer src="hub.js"></script>
 </body>
 </html>

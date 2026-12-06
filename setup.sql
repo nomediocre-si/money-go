@@ -1,10 +1,14 @@
 -- Run once in Supabase: SQL Editor → New query → paste → Run.
 create table if not exists public.user_data (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  module text not null default 'expenses',
   data jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  primary key (user_id, module)
 );
 alter table public.user_data enable row level security;
+-- Lets signed-in users reach this table through the API (RLS below limits them to their own row).
+grant select, insert, update, delete on public.user_data to authenticated;
 
 -- Each person can only ever touch their own row.
 create policy "read own data"   on public.user_data for select to authenticated using ((select auth.uid()) = user_id);
