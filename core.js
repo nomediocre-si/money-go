@@ -11,6 +11,12 @@ const close=()=>{$('#sheet').classList.remove('open');$('#sheet').innerHTML=''};
 function ask(title,fields,ok,cb){sheet(`<h3>${title}</h3>${fields.map(f=>`<label>${f[1]}<input id="a_${f[0]}" ${f[2]||''}></label>`).join('')}<div class="row"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" id="ok">${ok}</button></div>`);$('#ok').onclick=()=>{if(cb(Object.fromEntries(fields.map(f=>[f[0],$('#a_'+f[0]).value.trim()]))))close()}}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
+
+/* in-app confirmation dialog (works everywhere, unlike the browser's built-in one) */
+function sure(msg,typed){return new Promise(res=>{const del=!/sign out|restore|^add /i.test(msg),ok=/sign out/i.test(msg)?'Sign out':/restore/i.test(msg)?'Restore':/^add /i.test(msg)?'Add':'Delete',d=document.createElement('div');d.className='dlg';
+ d.innerHTML=`<div role="alertdialog"><h3>Are you sure?</h3><p class="muted" style="white-space:pre-line">${esc(msg)}</p>${typed?`<label class="jl">Type ${typed} to continue<input id="sure-t" autocomplete="off"></label>`:''}<div class="row"><button class="btn ghost" id="sure-n">Cancel</button><button class="btn ${del?'dg':''}" id="sure-y">${ok}</button></div></div>`;
+ document.body.append(d);const f=v=>{document.removeEventListener('keydown',k,true);d.remove();res(v)},k=e=>{if(e.key==='Escape'){e.stopPropagation();f(false)}};document.addEventListener('keydown',k,true);
+ $('#sure-n').onclick=()=>f(false);$('#sure-y').onclick=()=>{if(typed&&$('#sure-t').value.trim()!==typed)return toast('Type '+typed+' to continue');f(true)};d.onclick=e=>{if(e.target===d)f(false)}})}
 const APP='Daybook',MODS={},ACT={},reg=m=>MODS[m.id]=m;
 let route='hub',installEv=null;
 let CORE=(()=>{try{const c=JSON.parse(localStorage.getItem('wdmm.core'));if(c)return c}catch(e){}let o={};try{o=JSON.parse(localStorage.getItem('wdmm.v1'))||{}}catch(e){}return{theme:o.theme||'auto',owner:o.owner||null}})();
@@ -53,7 +59,7 @@ async function sync(manual){if(!sb||!user||syncing)return false;if(!navigator.on
   CORE.owner=user.id;saveCore();let ch=false;
   for(const m of Object.values(MODS))ch=(await syncMod(m))||ch;
   lastSync=new Date().toISOString();localStorage.setItem('wdmm.ls',lastSync);
-  if(ch||route==='settings')show(true);
+  if(ch||route==='settings')show('bg');
   manual&&toast('Synced ✓');return true}
  catch(e){manual&&toast('Sync failed: '+(e.message||'please try again'));return false}finally{syncing=false}}
 const clearAll=()=>Object.values(MODS).forEach(m=>{m.set(m.blank());m.persist()});
@@ -64,10 +70,10 @@ Object.assign(ACT,{
  install:()=>{installEv.prompt();installEv=null;show(true)},
  qa:()=>{const q=Object.values(MODS).filter(m=>m.live&&m.quick);if(q.length===1)q[0].quick();else sheet(`<h3>Add something</h3>${q.map(m=>`<button class="btn ghost w" data-act="qm" data-m="${m.id}">${m.icon} ${m.ql||m.name}</button>`).join('')}`)},
  qm:t=>{close();MODS[t.dataset.m].quick()},
- so:async()=>{if(!confirm('Sign out? Your data stays safe in your account and is cleared from this device.'))return;
+ so:async()=>{if(!(await sure('Sign out? Your data stays safe in your account and is cleared from this device.')))return;
   if(!(await sync(true)))return toast('Could not sync first, so nothing was cleared. Try again online.');
   await sb.auth.signOut();user=null;clearAll();CORE.owner=null;saveCore();show();toast('Signed out')},
- da:async()=>{if(!confirm('Permanently delete your account and all cloud data? This cannot be undone. Data on this device is kept.')||prompt('Type DELETE to confirm')!=='DELETE')return;
+ da:async()=>{if(!(await sure('Permanently delete your account and all cloud data? This cannot be undone. Data on this device is kept.','DELETE')))return;
   const{error}=await sb.rpc('delete_my_account');if(error)return toast('Could not delete: '+error.message);
   await sb.auth.signOut({scope:'local'});user=null;CORE.owner=null;saveCore();show(true);toast('Account deleted')}});
 function initAuth(){addEventListener('online',queueSync);if(!sb)return;

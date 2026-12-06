@@ -89,13 +89,13 @@ Object.assign(ACT,{
   const o={name,icon:$('#hem .on')?.dataset.e||'✨',days,col:$('#hcl .on')?.dataset.c||COLORS[0],u:Date.now()};
   if(id)Object.assign(H.habits.find(x=>x.id===id),o);else H.habits.push({id:uid(),c:today(),...o});save();close();render(true);toast(id?'Habit updated':'Habit added')},
  harch:t=>{const h=H.habits.find(x=>x.id===t.dataset.id);h.arch=!h.arch;h.u=Date.now();save();close();render(true)},
- hdel:t=>{if(!confirm('Delete this habit and its history? This cannot be undone.'))return;const id=t.dataset.id,n=Date.now();
+ hdel:async t=>{if(!await sure('Delete this habit and its history? This cannot be undone.'))return;const id=t.dataset.id,n=Date.now();
   H.logs.filter(l=>l.h===id).forEach(l=>H.del[l.id]=n);H.logs=H.logs.filter(l=>l.h!==id);H.habits=H.habits.filter(x=>x.id!==id);H.del[id]=n;save();close();render(true)}});
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-ht],#hem [data-e],#hdy [data-d],#hcl [data-c]');if(!t)return;
  if(t.dataset.ht){tab=t.dataset.ht;render()}else if(t.parentElement.id==='hdy')t.classList.toggle('on');else t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))});
 document.addEventListener('change',e=>{if(e.target.id==='hsel'){hsel=e.target.value;render(true)}});
-reg({id:'habits',name:'Habit Tracker',ql:'Check in on habits',icon:'🌱',color:'#d6a03c',tag:'Daily streaks and gentle progress',live:true,lists:['habits','logs'],sc:{},
- get:()=>H,set:v=>{H=v;mk()},persist,blank,render,quick:()=>go('habits'),
+reg({id:'habits',week(){mk();if(!cur().length)return null;let a=0,b=0;for(let i=0;i<7;i++){const s=dayStat(addD(today(),-i));a+=s.dn;b+=s.n}return b?{icon:'🌱',text:`${Math.round(a/b*100)}% of habits completed`}:null},name:'Habit Tracker',ql:'Check in on habits',icon:'🌱',color:'#d6a03c',tag:'Daily streaks and gentle progress',live:true,lists:['habits','logs'],sc:{},
+ get:()=>H,set:v=>{H=v;mk()},persist,blank,render,quick:()=>go('habits'),dayP:d=>{mk();return dayStat(d).p},
  stat(){mk();const t=today(),c=cur();if(!c.length)return{line:'Start your first habit',sub:'Tap to begin',pct:null,done:false};
   const d=dayStat(t),b=Math.max(0,...c.map(streak));return{line:d.n?`${d.dn} of ${d.n} done today`:'Nothing due today',sub:b?`🔥 ${b}-day best streak`:'Build your first streak',pct:d.n?Math.round(d.dn/d.n*100):100,done:!d.n||d.dn===d.n}}});
 })();

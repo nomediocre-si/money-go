@@ -71,6 +71,17 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "Write in journal",
+      "short_name": "Journal",
+      "url": "./#journal",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

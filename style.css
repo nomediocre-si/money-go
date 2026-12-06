@@ -144,3 +144,22 @@ textarea:focus{border-color:var(--btn);outline:0}.pane label textarea{margin-top
 .sub i{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--mut);display:grid;place-items:center;font-size:11px;font-style:normal;flex:none;color:#fff}
 .sub.d{text-decoration:line-through}.sub.d i{background:var(--sage);border-color:var(--sage)}
 #nav button{position:relative}.bdg{position:absolute;top:2px;left:calc(50% + 6px);background:var(--bad);color:#fff;font:600 10px/1 system-ui;font-style:normal;padding:3px 5px;border-radius:9px}
+
+/* ---------- journal ---------- */
+.moods{display:flex;gap:8px;justify-content:space-between}
+.mo{--c:#8fb58f;flex:1;max-width:64px;aspect-ratio:1;border-radius:50%;font-size:28px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;transition:transform .2s,background .2s,border-color .2s}
+.mo:active{transform:scale(.88)}.mo.on{background:color-mix(in srgb,var(--c) 35%,var(--card));border-color:var(--c);transform:scale(1.12)}
+#jt{font:17px/1.65 var(--serif);min-height:200px}
+.jl{display:block;font-size:13px;color:var(--mut);margin-top:12px}.jl input{margin-top:5px;color:var(--ink)}
+.jfoot{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.calh{margin-bottom:6px;text-align:center}
+.cd{--c:transparent;aspect-ratio:1;border-radius:12px;background:color-mix(in srgb,var(--c) 38%,var(--card));border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1;transition:transform .15s}
+.cd small{font-size:11px;color:var(--mut)}.cd span{font-size:19px;min-height:22px}.cd.t{border:2px solid var(--btn)}.cd:disabled{opacity:.3}.cd:not(:disabled):active{transform:scale(.92)}
+
+/* ---------- confirm dialog ---------- */
+.dlg{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#0007;animation:fade .2s}
+.dlg>div{background:var(--bg);border-radius:22px;padding:22px;width:min(380px,calc(100% - 32px));box-shadow:var(--sh);animation:pop .25s}
+.dlg .row{margin-top:16px}.dlg .row .btn{flex:1}.btn.dg{background:var(--bad);color:#fff}
+
+.warn-t{color:var(--warn)}
+[hidden]{display:none!important}

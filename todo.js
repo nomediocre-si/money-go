@@ -66,13 +66,13 @@ Object.assign(ACT,{
   const old=(id&&T.tasks.find(k=>k.id===id)?.subs)||[],subs=$('#ts').value.split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{const o=old.find(s=>s.t.toLowerCase()===l.toLowerCase());return o?{...o,t:l}:{id:uid(),t:l,d:false}}),
   o={t:title,p:+($('#tpr .on')?.dataset.p||0),due:$('#tdu').value,note:$('#tn').value.trim(),subs,u:Date.now()};
   if(id)Object.assign(T.tasks.find(k=>k.id===id),o);else T.tasks.push({id:uid(),c:Date.now(),dn:false,...o});save();close();render(true);toast(id?'Task updated':'Task added')},
- tkdel:b=>{if(!confirm('Delete this task? This cannot be undone.'))return;const id=b.dataset.id;T.tasks=T.tasks.filter(k=>k.id!==id);T.del[id]=Date.now();save();close();render(true)},
- tkclr:()=>{const d=T.tasks.filter(x=>x.dn);if(!confirm(`Delete ${d.length} completed task${d.length>1?'s':''}? This cannot be undone.`))return;d.forEach(x=>T.del[x.id]=Date.now());T.tasks=T.tasks.filter(x=>!x.dn);save();render(true)}});
+ tkdel:async b=>{if(!await sure('Delete this task? This cannot be undone.'))return;const id=b.dataset.id;T.tasks=T.tasks.filter(k=>k.id!==id);T.del[id]=Date.now();save();close();render(true)},
+ tkclr:async()=>{const d=T.tasks.filter(x=>x.dn);if(!await sure(`Delete ${d.length} completed task${d.length>1?'s':''}? This cannot be undone.`))return;d.forEach(x=>T.del[x.id]=Date.now());T.tasks=T.tasks.filter(x=>!x.dn);save();render(true)}});
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-tt],#tpr [data-p],#tdq [data-q]');if(!t)return;
  if(t.dataset.tt){tab=t.dataset.tt;render()}else if(t.parentElement.id==='tpr')t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));else $('#tdu').value=t.dataset.q===''?'':addD(today(),+t.dataset.q)});
 document.addEventListener('input',e=>{const m={tsearch:'q',tpri:'p',tsort:'s'}[e.target.id];if(m){F[m]=e.target.value;list()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tq'){e.preventDefault();ACT.tkqa()}});
-reg({id:'todo',name:'To-Do Manager',ql:'Add a task',icon:'✅',color:'#6f9bb5',tag:'Tasks, priorities and due dates',live:true,lists:['tasks'],sc:{},
+reg({id:'todo',week(){const s=addD(today(),-6),n=T.tasks.filter(x=>x.dn&&x.da>=s).length,o=ovN();return T.tasks.length?{icon:'✅',text:`${n} task${n===1?'':'s'} finished`+(o?`, ${o} overdue`:'')}:null},name:'To-Do Manager',ql:'Add a task',icon:'✅',color:'#6f9bb5',tag:'Tasks, priorities and due dates',live:true,lists:['tasks'],sc:{},
  get:()=>T,set:v=>{T=v},persist,blank,render,quick:()=>form(),
  stat(){const t=today(),ov=ovN(),due=dueNow(),dd=T.tasks.filter(x=>x.dn&&x.da===t).length;if(!T.tasks.length)return{line:'Add your first task',sub:'Tap to begin',pct:null,done:false};
   const tot=due+dd;return{line:due?`${due} to do today`:'Nothing due today',sub:ov?`⚠️ ${ov} overdue`:open().length?`${open().length} open in total`:'All caught up',pct:tot?Math.round(dd/tot*100):null,done:!due}}});

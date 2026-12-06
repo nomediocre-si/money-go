@@ -65,33 +65,34 @@ function saveX(id){const amt=r2($('#fa').value),date=$('#fdt').value,cat=$('#fca
 
 const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
 function parseCSV(t){const rows=[];let r=[],c='',inq=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const h=t[i];if(inq){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else inq=false}else c+=h}else if(h=='"')inq=true;else if(h==','){r.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';rows.push(r);r=[]}else c+=h}if(c||r.length){r.push(c);rows.push(r)}return rows.filter(r=>r.some(x=>x.trim()))}
-function importText(t){t=t.trim();
+async function importText(t){t=t.trim();
  if(t[0]==='{'){let d;try{d=JSON.parse(t)}catch(e){return toast('That file is not a valid backup')}
   if(!d||!Array.isArray(d.x))return toast('That file is not a Where Did My Money Go backup');
-  if(confirm(`Restore this backup?\n\nIt will replace your current data (${S.x.length} expenses) with ${d.x.length} expenses.`)){S={budget:0,goals:[],del:{},bu:0,...d,theme:S.theme,owner:S.owner};[...S.x,...S.goals].forEach(e=>e.u=Date.now());S.bu=Date.now();save();render();toast('Backup restored')}return}
+  if(await sure(`Restore this backup?\n\nIt will replace your current data (${S.x.length} expenses) with ${d.x.length} expenses.`)){S={budget:0,goals:[],del:{},bu:0,...d,theme:S.theme,owner:S.owner};[...S.x,...S.goals].forEach(e=>e.u=Date.now());S.bu=Date.now();save();render();toast('Backup restored')}return}
  const rows=parseCSV(t);if(rows.length&&!/^\d{4}-\d{2}-\d{2}/.test(rows[0][0]))rows.shift();
  const ok=rows.map(r=>({id:uid(),ts:Date.now(),u:Date.now(),date:(r[0]||'').trim(),desc:(r[1]||'').trim(),cat:CATS[(r[2]||'').trim()]?(r[2]).trim():'Other',amt:r2(String(r[3]||'').replace(/,/g,'')),note:(r[4]||'').trim()})).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&e.amt>0);
  if(!ok.length)return toast('No valid rows found. Expected: Date, Description, Category, Amount, Notes');
  const dup=new Set(S.x.map(e=>[e.date,e.desc,e.amt,e.cat].join('|'))),add=ok.filter(e=>!dup.has([e.date,e.desc,e.amt,e.cat].join('|')));
- if(confirm(`Add ${add.length} expenses from this file?${ok.length-add.length?`\n${ok.length-add.length} duplicates will be skipped.`:''}\nYour existing data stays untouched.`)){S.x.push(...add);save();render();toast(`${add.length} expenses imported`)}}
+ if(await sure(`Add ${add.length} expenses from this file?${ok.length-add.length?`\n${ok.length-add.length} duplicates will be skipped.`:''}\nYour existing data stays untouched.`)){S.x.push(...add);save();render();toast(`${add.length} expenses imported`)}}
 Object.assign(ACT,{
  add:()=>form(),pm:()=>{month=shift(month,-1);render(true)},nm:()=>{month=shift(month,1);render(true)},
  saveX:e=>saveX(e.dataset.id),
- delX:e=>{if(confirm('Delete this expense? This cannot be undone.')){S.x=S.x.filter(z=>z.id!==e.dataset.id);S.del[e.dataset.id]=Date.now();save();close();render(true);toast('Expense deleted')}},
+ delX:async e=>{if(await sure('Delete this expense? This cannot be undone.')){S.x=S.x.filter(z=>z.id!==e.dataset.id);S.del[e.dataset.id]=Date.now();save();close();render(true);toast('Expense deleted')}},
  bud:()=>{S.budget=Math.max(0,r2($('#bud').value)||0);S.bu=Date.now();save();toast(S.budget?'Budget saved':'Budget cleared')},
  ng:()=>ask('New savings goal',[['n','What are you saving for?','maxlength=60 placeholder="e.g. New phone"'],['t','Target (NPR)','type=number inputmode=decimal min=0']],'Create goal',v=>{const t=r2(v.t);if(!v.n||!(t>0)){toast('Add a name and a target');return false}S.goals.push({id:uid(),name:v.n,target:t,saved:0,u:Date.now()});save();render(true);return true}),
  gadd:e=>ask('Add money',[['m','Amount (NPR)','type=number inputmode=decimal min=0']],'Add',v=>{const m=r2(v.m),g=S.goals.find(z=>z.id===e.dataset.id);if(!(m>0)){toast('Enter an amount');return false}const was=g.saved>=g.target;g.saved=r2(g.saved+m);g.u=Date.now();save();render(true);if(!was&&g.saved>=g.target){confetti();toast('🎉 Goal reached: '+g.name)}else toast('Saved');return true}),
  gtake:e=>ask('Withdraw money',[['m','Amount (NPR)','type=number inputmode=decimal min=0']],'Withdraw',v=>{const m=r2(v.m),g=S.goals.find(z=>z.id===e.dataset.id);if(!(m>0)||m>g.saved){toast('Enter an amount up to '+money(g.saved));return false}g.saved=r2(g.saved-m);g.u=Date.now();save();render(true);return true}),
- gdel:e=>{if(confirm('Delete this goal?')){S.goals=S.goals.filter(z=>z.id!==e.dataset.id);S.del[e.dataset.id]=Date.now();save();render(true)}},
+ gdel:async e=>{if(await sure('Delete this goal?')){S.goals=S.goals.filter(z=>z.id!==e.dataset.id);S.del[e.dataset.id]=Date.now();save();render(true)}},
  csv:()=>{if(!S.x.length)return toast('No expenses to export yet');const r=[...S.x].sort((a,b)=>a.date.localeCompare(b.date));download(`expenses-${today()}.csv`,'\uFEFF'+['Date,Description,Category,Amount (NPR),Notes',...r.map(e=>[e.date,q(e.desc),e.cat,e.amt,q(e.note)].join(','))].join('\n'),'text/csv')},
  json:()=>download(`money-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json'),
  imp:()=>$('#file').click(),
- wipe:()=>{if(confirm(`Delete ALL data (${S.x.length} expenses, ${S.goals.length} goals)?\n\nTip: download a JSON backup first.${user?'\nThis also removes it from your account.':''}`)&&prompt('Type DELETE to confirm')==='DELETE'){S={x:[],budget:0,goals:[],bu:Date.now(),del:{...S.del,...Object.fromEntries([...S.x,...S.goals].map(e=>[e.id,Date.now()]))}};save();render();toast('All data deleted')}}
+ wipe:async()=>{if(await sure(`Delete ALL data (${S.x.length} expenses, ${S.goals.length} goals)?\n\nTip: download a JSON backup first.${user?'\nThis also removes it from your account.':''}`,'DELETE')){S={x:[],budget:0,goals:[],bu:Date.now(),del:{...S.del,...Object.fromEntries([...S.x,...S.goals].map(e=>[e.id,Date.now()]))}};save();render();toast('All data deleted')}}
 });
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-tab],[data-edit],[data-cat]');if(!t)return;const d=t.dataset;
  if(d.tab){tab=d.tab;render()}else if(d.edit)form(d.edit);else if(d.cat){document.querySelectorAll('#fcat button').forEach(b=>b.classList.toggle('on',b===t))}});
 document.addEventListener('input',e=>{const m={q:'q',fc:'cat',ff:'from',ft:'to'}[e.target.id];if(m){F[m]=e.target.value;list()}});
 document.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files[0]){const f=e.target.files[0],r=new FileReader();r.onload=()=>importText(String(r.result));r.readAsText(f);e.target.value=''}});
-reg({id:'expenses',name:'Expense Tracker',ql:'Add an expense',icon:'💸',color:'#7d9b7f',tag:'See where your money goes',live:true,lists:['x','goals'],sc:{budget:'bu'},
+const wd=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+reg({id:'expenses',week(){if(!S.x.length)return null;const a=sum(S.x.filter(e=>e.date>=wd(6))),b=sum(S.x.filter(e=>e.date>=wd(13)&&e.date<wd(6)));return{icon:'💸',text:`${money(a)} spent`+(b?` (${a>b?'up':'down'} ${Math.round(Math.abs(a/b-1)*100)}% on the week before)`:'')}},name:'Expense Tracker',ql:'Add an expense',icon:'💸',color:'#7d9b7f',tag:'See where your money goes',live:true,lists:['x','goals'],sc:{budget:'bu'},
  get:()=>S,set:v=>{S=v},persist,blank:()=>({x:[],goals:[],budget:0,bu:0,del:{}}),render,quick:()=>form(),
  stat(){const t=today(),tot=sum(inM(t.slice(0,7))),td=sum(S.x.filter(e=>e.date===t)),b=S.budget;return{line:money(tot)+' this month',sub:td?money(td)+' spent today':'Nothing logged today',pct:b?Math.min(100,Math.round(tot/b*100)):null,done:S.x.some(e=>e.date===t),streak:streak()}}});
